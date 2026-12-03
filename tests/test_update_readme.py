@@ -19,9 +19,6 @@ def load_update_readme_module():
     github_module = types.ModuleType("github")
     github_module.Github = MagicMock(name="Github")
 
-    openai_module = types.ModuleType("openai")
-    openai_module.OpenAI = MagicMock(name="OpenAI")
-
     yaml_module = types.ModuleType("yaml")
     yaml_module.safe_load = MagicMock(name="safe_load")
 
@@ -34,7 +31,6 @@ def load_update_readme_module():
         sys.modules,
         {
             "github": github_module,
-            "openai": openai_module,
             "yaml": yaml_module,
         },
     ):
@@ -141,138 +137,80 @@ class UpdateReadmeTests(unittest.TestCase):
                 )
 
     def test_generate_description_sends_expected_prompt_and_trims_period(self):
-        response = SimpleNamespace(
-            choices=[SimpleNamespace(message=SimpleNamespace(content="Useful CLI tool."))]
-        )
-        client = SimpleNamespace(
-            chat=SimpleNamespace(
-                completions=SimpleNamespace(create=MagicMock(return_value=response))
-            )
-        )
+        result = SimpleNamespace(stdout="Useful CLI tool.\n")
 
-        description = update_readme.generate_description(
-            client,
-            {
-                "name": "sample-repo",
-                "description": "Existing text",
-                "topics": ["python", "cli"],
-                "language": "Python",
-            },
-            "poolside/laguna-xs-2.1:free",
-        )
+        with patch.object(
+            update_readme.subprocess,
+            "run",
+            return_value=result,
+        ) as run:
+            description = update_readme.generate_description(
+                {
+                    "name": "sample-repo",
+                    "description": "Existing text",
+                    "topics": ["python", "cli"],
+                    "language": "Python",
+                }
+            )
 
         self.assertEqual(description, "Useful CLI tool")
-        client.chat.completions.create.assert_called_once()
-        kwargs = client.chat.completions.create.call_args.kwargs
-        self.assertEqual(kwargs["model"], "poolside/laguna-xs-2.1:free")
-        self.assertEqual(kwargs["max_tokens"], 60)
-        self.assertEqual(kwargs["temperature"], 0.3)
-        self.assertIn("Repository: sample-repo", kwargs["messages"][1]["content"])
-        self.assertIn("Existing description: Existing text", kwargs["messages"][1]["content"])
-        self.assertIn("Topics: python, cli", kwargs["messages"][1]["content"])
-        self.assertIn("Primary language: Python", kwargs["messages"][1]["content"])
+        run.assert_called_once()
+        command = run.call_args.args[0]
+        self.assertEqual(command[:2], ["copilot", "-p"])
+        self.assertEqual(command[-1], "-s")
+        self.assertTrue(run.call_args.kwargs["check"])
+        self.assertTrue(run.call_args.kwargs["capture_output"])
+        self.assertTrue(run.call_args.kwargs["text"])
+        self.assertIn("Repository: sample-repo", command[2])
+        self.assertIn("Existing description: Existing text", command[2])
+        self.assertIn("Topics: python, cli", command[2])
+        self.assertIn("Primary language: Python", command[2])
+
+    def test_generate_description_fails_when_copilot_returns_no_content(self):
+        for stdout in (None, "", "   \n"):
+            with self.subTest(stdout=stdout), patch.object(
+                update_readme.subprocess,
+                "run",
+                return_value=SimpleNamespace(stdout=stdout),
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError,
+                    "Copilot CLI returned no content",
+                ):
+                    update_readme.generate_description({"name": "sample-repo"})
 
     def test_generate_descriptions_returns_cache_unchanged_when_all_repos_are_cached(self):
         cache = {"repo-a": "cached description"}
 
-        with (
-            patch.dict(
-                os.environ,
-                {
-                    "OPENROUTER_API_KEY": "openrouter-test-key",
-                    "OPENROUTER_MODEL": "test/model",
-                },
-                clear=True,
-            ),
-            patch.object(update_readme, "OpenAI") as openai_class,
-        ):
+        with patch.object(update_readme, "generate_description") as generate_description:
             result = update_readme.generate_descriptions([{"name": "repo-a"}], cache)
 
-        openai_class.assert_not_called()
+        generate_description.assert_not_called()
         self.assertIs(result, cache)
         self.assertEqual(result, {"repo-a": "cached description"})
 
-    def test_generate_descriptions_requires_api_key_when_all_repos_are_cached(self):
-        repos = [{"name": "repo-a"}]
-        cache = {"repo-a": "cached description"}
-
-        with (
-            patch.dict(
-                os.environ,
-                {"OPENROUTER_MODEL": "test/model"},
-                clear=True,
-            ),
-            patch.object(update_readme, "OpenAI") as openai_class,
-        ):
-            with self.assertRaisesRegex(ValueError, "OPENROUTER_API_KEY"):
-                update_readme.generate_descriptions(repos, cache)
-
-        openai_class.assert_not_called()
-
-    def test_generate_descriptions_requires_model_when_cache_is_complete(self):
-        repos = [{"name": "repo-a"}]
-        cache = {"repo-a": "cached description"}
-
-        with patch.object(update_readme, "OpenAI") as openai_class:
-            for model in (None, "", "   "):
-                env = {"OPENROUTER_API_KEY": "openrouter-test-key"}
-                if model is not None:
-                    env["OPENROUTER_MODEL"] = model
-
-                with self.subTest(model=model), patch.dict(os.environ, env, clear=True):
-                    with self.assertRaisesRegex(ValueError, "OPENROUTER_MODEL"):
-                        update_readme.generate_descriptions(repos, cache)
-
-        openai_class.assert_not_called()
-
-    def test_generate_descriptions_uses_openrouter_and_falls_back_on_error(self):
+    def test_generate_descriptions_fails_on_generation_error(self):
         repos = [
             {"name": "repo-a", "description": "Existing description"},
             {"name": "repo-b", "description": ""},
         ]
-        client = object()
-        stderr = io.StringIO()
 
         with (
-            patch.dict(
-                os.environ,
-                {
-                    "OPENROUTER_API_KEY": "openrouter-test-key",
-                    "OPENROUTER_MODEL": "custom/model",
-                },
-                clear=True,
-            ),
-            patch.object(update_readme, "OpenAI", return_value=client) as openai_class,
             patch.object(
                 update_readme,
                 "generate_description",
                 side_effect=["Fresh description", RuntimeError("boom")],
             ) as generate_description,
-            redirect_stderr(stderr),
             redirect_stdout(io.StringIO()),
         ):
-            descriptions = update_readme.generate_descriptions(repos, {})
+            with self.assertRaisesRegex(RuntimeError, "boom"):
+                update_readme.generate_descriptions(repos, {})
 
-        openai_class.assert_called_once_with(
-            base_url="https://openrouter.ai/api/v1",
-            api_key="openrouter-test-key",
-        )
         self.assertEqual(generate_description.call_count, 2)
         self.assertEqual(
-            [
-                call_args.args[2]
-                for call_args in generate_description.call_args_list
-            ],
-            ["custom/model", "custom/model"],
+            [call_args.args[0] for call_args in generate_description.call_args_list],
+            repos,
         )
-        self.assertEqual(
-            descriptions,
-            {
-                "repo-a": "Fresh description",
-                "repo-b": "repo-b",
-            },
-        )
-        self.assertIn("Error generating description for repo-b: boom", stderr.getvalue())
 
     def test_build_readme_groups_repositories_and_sorts_names_case_insensitively(self):
         repos = [

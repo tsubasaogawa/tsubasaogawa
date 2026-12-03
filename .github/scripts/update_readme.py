@@ -2,21 +2,17 @@
 
 import json
 import os
-import sys
+import subprocess
 from pathlib import Path
 
 import yaml
 from github import Github
-from openai import OpenAI
 
 GITHUB_USER = "tsubasaogawa"
 SCRIPT_DIR = Path(__file__).parent
 CATEGORIES_FILE = SCRIPT_DIR / "categories.yml"
 CACHE_FILE = SCRIPT_DIR / "descriptions_cache.json"
 README_FILE = SCRIPT_DIR.parent.parent / "README.md"
-
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-
 
 def fetch_repositories(token: str) -> list[dict]:
     """Fetch all public, non-fork, non-archived repositories."""
@@ -73,8 +69,8 @@ def save_cache(cache: dict[str, str]) -> None:
         f.write("\n")
 
 
-def generate_description(client: OpenAI, repo: dict, model: str) -> str:
-    """Generate a one-line English description using OpenRouter."""
+def generate_description(repo: dict) -> str:
+    """Generate a one-line English description using Copilot CLI."""
     context_parts = [f"Repository: {repo['name']}"]
     if repo.get("description"):
         context_parts.append(f"Existing description: {repo['description']}")
@@ -84,64 +80,38 @@ def generate_description(client: OpenAI, repo: dict, model: str) -> str:
         context_parts.append(f"Primary language: {repo['language']}")
 
     context = "\n".join(context_parts)
-
-    response = client.chat.completions.create(
-        model=model,
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "You generate concise, one-line descriptions for GitHub repositories. "
-                    "Write in English. Be factual and specific. No emoji. No markdown. "
-                    "Maximum 100 characters. Start with a verb or noun, not 'A' or 'An'."
-                ),
-            },
-            {
-                "role": "user",
-                "content": f"Write a one-line description for this repository:\n\n{context}",
-            },
-        ],
-        max_tokens=60,
-        temperature=0.3,
+    prompt = (
+        "Generate a concise, one-line description for this GitHub repository. "
+        "Write in English. Be factual and specific. No emoji or markdown. "
+        "Maximum 100 characters. Start with a verb or noun, not 'A' or 'An'. "
+        "Return only the description, with no explanation.\n\n"
+        f"{context}"
     )
 
-    return response.choices[0].message.content.strip().rstrip(".")
+    result = subprocess.run(
+        ["copilot", "-p", prompt, "-s"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    content = result.stdout
+    if content is None or not content.strip():
+        raise RuntimeError("Copilot CLI returned no content")
+
+    return content.strip().rstrip(".")
 
 
 def generate_descriptions(
     repos: list[dict],
     cache: dict[str, str],
 ) -> dict[str, str]:
-    """Generate descriptions for repositories not in cache using OpenRouter."""
-    model = os.environ.get("OPENROUTER_MODEL", "").strip()
-    if not model:
-        raise ValueError(
-            "OPENROUTER_MODEL is required to generate README descriptions."
-        )
-
-    api_key = os.environ.get("OPENROUTER_API_KEY")
-    if not api_key:
-        raise ValueError(
-            "OPENROUTER_API_KEY is required to generate README descriptions."
-        )
-
+    """Generate descriptions for repositories not in cache using Copilot CLI."""
     new_repos = [r for r in repos if r["name"] not in cache]
-    if not new_repos:
-        return cache
-
-    client = OpenAI(base_url=OPENROUTER_BASE_URL, api_key=api_key)
 
     for repo in new_repos:
-        try:
-            desc = generate_description(client, repo, model)
-            cache[repo["name"]] = desc
-            print(f"  Generated: {repo['name']} -> {desc}")
-        except Exception as e:
-            print(
-                f"  Error generating description for {repo['name']}: {e}",
-                file=sys.stderr,
-            )
-            cache[repo["name"]] = repo.get("description") or repo["name"]
+        desc = generate_description(repo)
+        cache[repo["name"]] = desc
+        print(f"  Generated: {repo['name']} -> {desc}")
 
     return cache
 

@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  copilot-requests: write
 
 jobs:
   update-readme:
@@ -17,13 +18,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: pip install --quiet PyGithub openai pyyaml
+        run: pip install --quiet PyGithub pyyaml
+      - name: Install Copilot CLI
+        run: npm install --global @github/copilot
       - name: Generate README
         run: python .github/scripts/update_readme.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
