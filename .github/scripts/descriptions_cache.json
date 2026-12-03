@@ -61,5 +61,7 @@
   "hacker-news-digest": "Fetches and summarizes popular Hacker News articles from the previous day in Japanese",
   "collage-it": "combines 9 photos into a single square 3x3 collage image",
   "skills": "Python skills assessment and evaluation framework",
-  "terraform-plugin-cache-pruner": "terraform-plugin-cache-pruner"
+  "terraform-plugin-cache-pruner": "terraform-plugin-cache-pruner",
+  "obsidian-plugin-letter-badge": "Displays one-letter badges on Windows taskbar buttons for Obsidian plugins",
+  "skill-regression": "CLI for evaluating Claude Code skills across LLM model regressions"
 }

@@ -18,6 +18,7 @@
 - AI / Agent Skills
   - [ai-writing-rules](https://github.com/tsubasaogawa/ai-writing-rules) - Provide guidelines and rules for writing natural, personalized AI-generated text
   - [manage-agent-skills](https://github.com/tsubasaogawa/manage-agent-skills) - Provide a CLI tool to install and manage agent skills from GitHub repositories using Go
+  - [skills](https://github.com/tsubasaogawa/skills) - Python skills assessment and evaluation framework
   - [skillx](https://github.com/tsubasaogawa/skillx) - Enable AI agents to test skills from any GitHub repo without formal installation
 
 <details>
@@ -35,6 +36,7 @@
 - Editor Extensions
   - [hatebu-web-clipper-for-obsidian](https://github.com/tsubasaogawa/hatebu-web-clipper-for-obsidian) - Fetch Hatena Bookmarks by tag and save them as markdown files for Obsidian use
   - [obsidian-plugin-flexible-title-text](https://github.com/tsubasaogawa/obsidian-plugin-flexible-title-text) - Customize Obsidian window title bar text with a flexible plugin written in TypeScript
+  - [obsidian-plugin-letter-badge](https://github.com/tsubasaogawa/obsidian-plugin-letter-badge) - Displays one-letter badges on Windows taskbar buttons for Obsidian plugins
   - [sl-vscode](https://github.com/tsubasaogawa/sl-vscode) - Integrates a humorous train animation inspired by sl command into VSCode editor
   - [terraform-provider-docs-opener-vscode-extension](https://github.com/tsubasaogawa/terraform-provider-docs-opener-vscode-extension) - Opens Terraform documentation pages in the browser from VSCode highlights
   - [tfmodblock-vscode-extension](https://github.com/tsubasaogawa/tfmodblock-vscode-extension) - Provides Terraform module block snippets for Visual Studio Code in JavaScript
@@ -75,7 +77,7 @@
   - [linebot-publisher-layer](https://github.com/tsubasaogawa/linebot-publisher-layer) - Provide a lightweight Python module for posting messages to LINE Bot via AWS Lambda Layer
   - [mqtt-networking-test](https://github.com/tsubasaogawa/mqtt-networking-test) - Implement PHP publisher and subscriber test programs using phpMQTT for MQTT networking
   - [okaeri](https://github.com/tsubasaogawa/okaeri) - Implements spoken recognition with DNN to reply 'okaeri' when hearing 'tadaima' in Python
-  - [skills](https://github.com/tsubasaogawa/skills) - Python skills assessment and evaluation framework
+  - [skill-regression](https://github.com/tsubasaogawa/skill-regression) - CLI for evaluating Claude Code skills across LLM model regressions
   - [tv-program-notifier-to-linebot](https://github.com/tsubasaogawa/tv-program-notifier-to-linebot) - Sends TV program notifications to LINE messaging app using a Python bot
   - [virtual-ogawa](https://github.com/tsubasaogawa/virtual-ogawa) - Generates sentences using an RNN trained on diary data from 2004 to 2017 in Python
   - [weatherkun](https://github.com/tsubasaogawa/weatherkun) - Determines if an umbrella is needed today based on weather data using Perl
