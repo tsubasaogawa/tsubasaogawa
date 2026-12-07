@@ -18,6 +18,7 @@
 - AI / Agent Skills
   - [ai-writing-rules](https://github.com/tsubasaogawa/ai-writing-rules) - Provide guidelines and rules for writing natural, personalized AI-generated text
   - [manage-agent-skills](https://github.com/tsubasaogawa/manage-agent-skills) - Provide a CLI tool to install and manage agent skills from GitHub repositories using Go
+  - [skill-regression](https://github.com/tsubasaogawa/skill-regression) - CLI for evaluating Claude Code skills across LLM model regressions
   - [skills](https://github.com/tsubasaogawa/skills) - Python skills assessment and evaluation framework
   - [skillx](https://github.com/tsubasaogawa/skillx) - Enable AI agents to test skills from any GitHub repo without formal installation
 
@@ -25,6 +26,7 @@
 <summary>More</summary>
 
 - CLI Tools
+  - [collage-it](https://github.com/tsubasaogawa/collage-it) - combines 9 photos into a single square 3x3 collage image
   - [flickr-s3-sync-in-blog](https://github.com/tsubasaogawa/flickr-s3-sync-in-blog) - Synchronize and migrate photos from Flickr to AWS S3 using Go
   - [hatenablog-exported-text-extractor](https://github.com/tsubasaogawa/hatenablog-exported-text-extractor) - Extract text content from exported Hatenablog files using Python scripts
   - [lfm2ytm](https://github.com/tsubasaogawa/lfm2ytm) - Generate YouTube Music playlists from Last.fm's most played tracks using Go
@@ -69,7 +71,6 @@
   - [tsubasaogawa.me](https://github.com/tsubasaogawa/tsubasaogawa.me) - Hosts a personal homepage styled with SCSS for tsubasaogawa.me
 
 - Other
-  - [collage-it](https://github.com/tsubasaogawa/collage-it) - combines 9 photos into a single square 3x3 collage image
   - [does-it-rains-today-for-linebot](https://github.com/tsubasaogawa/does-it-rains-today-for-linebot) - Posts daily rain status updates to a Line bot using Python
   - [famimad](https://github.com/tsubasaogawa/famimad) - Detects faces with USB camera and plays Family Mart sound using Ruby
   - [google-calendar-notifier-to-linebot](https://github.com/tsubasaogawa/google-calendar-notifier-to-linebot) - Sends notifications to LINE Bot for new Google Calendar events using Go
@@ -77,7 +78,6 @@
   - [linebot-publisher-layer](https://github.com/tsubasaogawa/linebot-publisher-layer) - Provide a lightweight Python module for posting messages to LINE Bot via AWS Lambda Layer
   - [mqtt-networking-test](https://github.com/tsubasaogawa/mqtt-networking-test) - Implement PHP publisher and subscriber test programs using phpMQTT for MQTT networking
   - [okaeri](https://github.com/tsubasaogawa/okaeri) - Implements spoken recognition with DNN to reply 'okaeri' when hearing 'tadaima' in Python
-  - [skill-regression](https://github.com/tsubasaogawa/skill-regression) - CLI for evaluating Claude Code skills across LLM model regressions
   - [tv-program-notifier-to-linebot](https://github.com/tsubasaogawa/tv-program-notifier-to-linebot) - Sends TV program notifications to LINE messaging app using a Python bot
   - [virtual-ogawa](https://github.com/tsubasaogawa/virtual-ogawa) - Generates sentences using an RNN trained on diary data from 2004 to 2017 in Python
   - [weatherkun](https://github.com/tsubasaogawa/weatherkun) - Determines if an umbrella is needed today based on weather data using Perl
